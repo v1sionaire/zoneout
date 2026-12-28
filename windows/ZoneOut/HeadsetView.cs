@@ -23,6 +23,7 @@ public sealed class HeadsetView : INotifyPropertyChanged
 
     public bool IsConnected => _headset.Link == Link.Connected;
     public string Name => _headset.Link == Link.NoReceiver ? "ZoneOut" : _headset.Model.Name();
+    public string SectionName => _headset.Link == Link.NoReceiver ? "Headset" : _headset.Model.Name();
 
     public string MessageTitle => _headset.Link switch
     {

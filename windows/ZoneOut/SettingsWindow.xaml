@@ -10,10 +10,10 @@
 
             <TextBlock Style="{StaticResource Section}" Text="General" />
             <local:SettingsCard Glyph="&#xE7E8;" Title="Start when you sign in" Description="ZoneOut waits next to the clock.">
-                <CheckBox x:Name="Startup" Style="{StaticResource Switch}" AutomationProperties.Name="Start when you sign in" Click="StartupClicked" />
+                <CheckBox x:Name="Startup" Style="{StaticResource Switch}" AutomationProperties.Name="Start when you sign in" Checked="StartupChanged" Unchecked="StartupChanged" />
             </local:SettingsCard>
 
-            <TextBlock Style="{StaticResource Section}" Text="{Binding Name}" />
+            <TextBlock Style="{StaticResource Section}" Text="{Binding SectionName}" />
             <local:SettingsCard Glyph="{Binding MessageGlyph}" Title="{Binding MessageTitle}" Description="{Binding MessageText}"
                                 Visibility="{Binding IsConnected, Converter={StaticResource Hidden}}" />
             <StackPanel Visibility="{Binding IsConnected, Converter={StaticResource Shown}}">
@@ -38,14 +38,14 @@
             <local:SettingsCard Glyph="&#xE851;" Title="Low battery">
                 <StackPanel Orientation="Horizontal">
                     <ComboBox x:Name="BatteryLevel" MinWidth="80" Margin="0,0,16,0" AutomationProperties.Name="Warn me at" SelectionChanged="AlertsChanged" />
-                    <CheckBox x:Name="AlertBattery" Style="{StaticResource Switch}" AutomationProperties.Name="Low battery" Click="AlertsChanged" />
+                    <CheckBox x:Name="AlertBattery" Style="{StaticResource Switch}" AutomationProperties.Name="Low battery" Checked="AlertsChanged" Unchecked="AlertsChanged" />
                 </StackPanel>
             </local:SettingsCard>
             <local:SettingsCard Glyph="&#xE720;" Title="Microphone muted or unmuted">
-                <CheckBox x:Name="AlertMicrophone" Style="{StaticResource Switch}" AutomationProperties.Name="Microphone muted or unmuted" Click="AlertsChanged" />
+                <CheckBox x:Name="AlertMicrophone" Style="{StaticResource Switch}" AutomationProperties.Name="Microphone muted or unmuted" Checked="AlertsChanged" Unchecked="AlertsChanged" />
             </local:SettingsCard>
             <local:SettingsCard Glyph="&#xF270;" Title="Noise control changed on the headset">
-                <CheckBox x:Name="AlertNoise" Style="{StaticResource Switch}" AutomationProperties.Name="Noise control changed on the headset" Click="AlertsChanged" />
+                <CheckBox x:Name="AlertNoise" Style="{StaticResource Switch}" AutomationProperties.Name="Noise control changed on the headset" Checked="AlertsChanged" Unchecked="AlertsChanged" />
             </local:SettingsCard>
         </StackPanel>
     </ScrollViewer>

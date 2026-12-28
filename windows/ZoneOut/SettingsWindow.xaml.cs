@@ -11,6 +11,7 @@ public partial class SettingsWindow : Window
     {
         InitializeComponent();
         DataContext = headset;
+        Height = Math.Min(Height, SystemParameters.WorkArea.Height - 24);
         _preferences = preferences;
 
         BatteryLevel.ItemsSource = new[] { 10, 20, 30, 40, 50 };
@@ -25,8 +26,10 @@ public partial class SettingsWindow : Window
         Activated += (_, _) => Startup.IsChecked = StartupItem.IsOn;
     }
 
-    private void StartupClicked(object sender, RoutedEventArgs e)
+    // Checked and Unchecked rather than Click, which screen readers do not raise.
+    private void StartupChanged(object sender, RoutedEventArgs e)
     {
+        if (Startup.IsChecked == StartupItem.IsOn) return;
         StartupItem.IsOn = Startup.IsChecked == true;
         Startup.IsChecked = StartupItem.IsOn;
     }

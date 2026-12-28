@@ -68,7 +68,7 @@ internal static class Snapshots
         {
             var area = new Rect(size);
             context.DrawRectangle((Brush)window.FindResource("SolidBackgroundFillColorBaseBrush"), null, area);
-            context.DrawRectangle(new VisualBrush(content) { Stretch = Stretch.None, AlignmentX = AlignmentX.Left, AlignmentY = AlignmentY.Top }, null, area);
+            context.DrawRectangle(new VisualBrush(content) { ViewboxUnits = BrushMappingMode.Absolute, Viewbox = area }, null, area);
         }
         var bitmap = new RenderTargetBitmap((int)(size.Width * 2), (int)(size.Height * 2), 192, 192, PixelFormats.Pbgra32);
         bitmap.Render(drawing);
