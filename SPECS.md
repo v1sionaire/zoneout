@@ -6,6 +6,8 @@ This document details the reverse-engineered USB HID protocol for Sony INZONE he
 
 The INZONE Buds speak the same request/response protocol. Write commands (volume, balance, sidetone, NC mode) are identical in format, checksum, and value scales; verified against hardware. Observed differences:
 
+* **Windows HID transport:** The PC-mode transceiver exposes several top-level HID collections. The control collection is on usage page `0xFF04` with 64-byte input and output reports, including report ID `0x02`. Send an output report through the HID handle and read replies and unsolicited events as input reports.
+* **Game/chat balance:** The Buds accept 10-point steps from 0 to 100. Intermediate values leave the balance unchanged. The `0x22` write acknowledgement (mode `0x20`) carries the effective balance at byte 13, which also matches the next Audio Status reply.
 * **Latency:** Status responses take 225-300ms (H9 II: under 60ms). Read budgets must account for this.
 * **N/A fields:** Features the Buds lack (e.g. BT Default on Boot) read as `0xFF` instead of a valid enum value.
 * **Audio Status (Req 6) layout** is shifted relative to the H9 II:
@@ -41,7 +43,7 @@ The INZONE Buds speak the same request/response protocol. Write commands (volume
 
 ## Protocol Overview
 
-The headset communicates via **USB HID Feature Reports** using 64-byte packets.
+The headset communicates via **USB HID input and output reports** using 64-byte packets.
 
 * **Interface:** HID (Generic)
 * **Report ID:** `0x02`
@@ -63,7 +65,7 @@ All packets (Read Requests and Write Commands) share a 10-byte header structure.
 
 ## Read Protocol (Status)
 
-To read the device state, the host sends a `SET_REPORT` packet with Mode `0x01`. The device replies with a 64-byte `GET_REPORT` response containing the requested data.
+To read the device state, the host sends a 64-byte output report with Mode `0x01`. The device replies with a 64-byte input report containing the requested data.
 
 * **Type:** `0x0C`
 * **Mode:** `0x01`
@@ -115,7 +117,7 @@ The official driver sends 8 distinct requests during startup.
 
 ## Write Protocol (Control)
 
-To change settings, a packet is sent via `SET_REPORT` with Mode `0x02`. These packets include a sequence counter and a rolling checksum.
+To change settings, send an output report with Mode `0x02`. These packets include a sequence counter and a rolling checksum.
 
 * **CAT:** `0x41` (All known writes use this category)
 * **Mode:** `0x02`

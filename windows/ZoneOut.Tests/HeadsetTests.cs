@@ -74,6 +74,27 @@ public class HeadsetTests
     });
 
     [Fact]
+    public void ReconnectWaitsForFreshAudioNoiseAndSystemStatus() => OnOneThread(async () =>
+    {
+        var receiver = new FakeReceiver { Linked = false };
+        var headset = new Headset(receiver);
+        headset.Start();
+        await Until(() => headset.Link == Link.NotLinked);
+
+        // A bud can wake after the audio and noise requests have already been sent.
+        receiver.Report(ProtocolTests.System);
+        Assert.Equal(Link.NotLinked, headset.Link);
+        receiver.Report(ProtocolTests.Audio);
+        Assert.Equal(Link.NotLinked, headset.Link);
+        receiver.Report(ProtocolTests.Noise);
+
+        Assert.Equal(Link.Connected, headset.Link);
+        Assert.Equal((98, 97, 19, NoiseMode.Cancelling, 15),
+            (headset.State.BatteryLeft, headset.State.BatteryRight, headset.State.Volume,
+             headset.State.Noise, headset.State.AutoOff));
+    });
+
+    [Fact]
     public void SilenceMeansNotLinkedAndItRecovers() => OnOneThread(async () =>
     {
         var receiver = new FakeReceiver { Linked = false };
@@ -102,6 +123,25 @@ public class HeadsetTests
         Assert.Equal([0, 30], volumes);
         var noise = Assert.Single(receiver.Writes, w => w[9] == Command.Noise);
         Assert.Equal([2, 20, 0xFF, 0], noise[13..17]);
+    });
+
+    [Theory]
+    [InlineData(44, 40)]
+    [InlineData(55, 60)]
+    [InlineData(-1, 0)]
+    [InlineData(101, 100)]
+    public void BudsBalanceUsesSupportedSteps(int requested, int expected) => OnOneThread(async () =>
+    {
+        var receiver = new FakeReceiver();
+        var headset = new Headset(receiver);
+        headset.Start();
+        await Until(() => headset.Link == Link.Connected);
+
+        headset.SetBalance(requested);
+
+        Assert.Equal(expected, headset.State.Balance);
+        var write = Assert.Single(receiver.Writes, w => w[9] == Command.Balance);
+        Assert.Equal(expected, write[13]);
     });
 
     [Fact]

@@ -19,7 +19,10 @@ public enum Link { NoReceiver, WrongSwitch, Connecting, NotLinked, Connected }
 /// </summary>
 public sealed class Headset
 {
+    private static readonly byte[] StatusCommands = [Command.AudioStatus, Command.NoiseStatus, Command.SystemStatus];
+
     private readonly IReceiver _receiver;
+    private readonly HashSet<byte> _initialStatus = [];
     private readonly Dictionary<Field, long> _heldUntil = [];
     private readonly Dictionary<Field, (byte Command, byte[] Values)> _pending = [];
     private CancellationTokenSource? _polling;
@@ -54,6 +57,8 @@ public sealed class Headset
 
     public void SetBalance(int value)
     {
+        // The Buds ignore writes that fall between their ten-point balance steps.
+        if (Model == Model.Buds) value = (Math.Clamp(value, 0, 100) + 5) / 10 * 10;
         State = State with { Balance = value };
         Write(Field.Balance, Command.Balance, (byte)value);
     }
@@ -128,6 +133,7 @@ public sealed class Headset
         _polling = null;
         _pending.Clear();
         _heldUntil.Clear();
+        _initialStatus.Clear();
 
         if (presence is Presence.Buds or Presence.H9II)
         {
@@ -154,7 +160,7 @@ public sealed class Headset
         while (!stop.IsCancellationRequested)
         {
             _lastReply = long.MinValue;
-            foreach (var command in new[] { Command.AudioStatus, Command.NoiseStatus, Command.SystemStatus })
+            foreach (var command in StatusCommands)
             {
                 _receiver.Send(Packet.Read(command));
                 // The Buds take up to 300 ms to answer.
@@ -165,11 +171,12 @@ public sealed class Headset
             if (_lastReply != long.MinValue)
             {
                 misses = 0;
-                await Task.Delay(10_000);
+                await Task.Delay(Link == Link.Connected ? 10_000 : 500);
             }
             else
             {
                 misses++;
+                if (misses >= 2) _initialStatus.Clear();
                 if (misses >= 2 && Link != Link.NotLinked)
                 {
                     Link = Link.NotLinked;
@@ -191,8 +198,12 @@ public sealed class Headset
         _lastReply = now;
         var wasConnected = Link == Link.Connected;
         State = state;
-        // Connected only once real values are in, so controls never show defaults.
-        if (!wasConnected && report[9] == Command.SystemStatus) Link = Link.Connected;
+        // The Buds can start answering partway through a polling round.
+        if (!wasConnected && report[10] == 0x10 && StatusCommands.Contains(report[9]))
+        {
+            _initialStatus.Add(report[9]);
+            if (_initialStatus.Count == StatusCommands.Length) Link = Link.Connected;
+        }
 
         if (state != old || wasConnected != (Link == Link.Connected)) Changed?.Invoke();
         if (wasConnected && state != old) HeadsetReported?.Invoke(old, state);

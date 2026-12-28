@@ -32,7 +32,7 @@ There are four ways to use it:
 
 | Headset | USB ID | Status |
 | :--- | :--- | :--- |
-| INZONE Buds | `054c:0ec2` | Tested on macOS with the Mac app and the command line; not yet tested with the Windows app |
+| INZONE Buds | `054c:0ec2` | Tested with the Mac app, Windows 11 app, and macOS command line |
 | INZONE H9 II | `054c:0fa8` | Supported by the original Linux project; not yet tested with the Mac or Windows app |
 
 **INZONE Buds:** set the slide switch on the USB transceiver to **PC**. In the PS5/MOBILE position it plays sound but can't be controlled.
@@ -59,7 +59,7 @@ Then move `macos/build/ZoneOut.app` to your Applications folder and open it. Loo
 
 A native tray app that can start when you sign in and show the same notifications as the Mac app.
 
-> **Not yet tested with a real headset.** The app itself is tested on Windows, and it uses the same commands as the Mac app, but nobody has connected a headset to it yet. Please [report](https://github.com/v1sionaire/zoneout/issues) how it goes.
+> **Tested with real INZONE Buds** on Windows 11 using the USB transceiver in PC mode. Please [report](https://github.com/v1sionaire/zoneout/issues) results for other Windows versions or headset models.
 
 There is no download page yet. If you are signed in to GitHub, open the latest successful [Windows app run](https://github.com/v1sionaire/zoneout/actions/workflows/windows.yml) and download **ZoneOut-windows-x64**. To build it yourself, install the [.NET 10 SDK](https://dotnet.microsoft.com/download) and run:
 
