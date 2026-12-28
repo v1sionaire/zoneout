@@ -214,3 +214,4 @@ macos/build/
 windows/**/bin/
 windows/**/obj/
 windows/publish/
+!windows/ZoneOut/app.manifest
