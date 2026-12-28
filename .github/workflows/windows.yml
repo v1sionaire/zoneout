@@ -1,0 +1,41 @@
+name: Windows app
+
+on:
+  push:
+    branches: [main]
+    paths: ['windows/**', '.github/workflows/windows.yml']
+  pull_request:
+    paths: ['windows/**', '.github/workflows/windows.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: 10.0.x }
+      - run: dotnet test windows/ZoneOut.Tests
+
+  app:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: 10.0.x }
+      - run: dotnet publish windows/ZoneOut -c Release -r win-x64 -o windows/publish
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ZoneOut-windows-x64
+          path: windows/publish/ZoneOut.exe
+      - run: windows/check-app.ps1 -App windows/publish/ZoneOut.exe -Output screenshots
+        shell: pwsh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: screenshots

@@ -1,11 +1,16 @@
 # ZoneOut
 
-Control **Sony INZONE™** headsets from macOS and Linux, without the Windows-only INZONE Hub.
+Control **Sony INZONE™** headsets from macOS, Windows and Linux, without INZONE Hub.
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/panel-dark.png">
-    <img src="docs/panel-light.png" width="320" alt="The ZoneOut menu bar panel: battery levels, noise control, volume, game/chat balance and sidetone">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/mac-dark.png">
+    <img src="docs/mac-light.png" width="300" alt="ZoneOut on macOS: battery levels, noise control, volume, game/chat balance and sidetone in a menu bar panel">
+  </picture>
+  &nbsp;&nbsp;
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/windows-dark.png">
+    <img src="docs/windows-light.png" width="300" alt="ZoneOut on Windows: the same controls in a flyout above the taskbar">
   </picture>
 </p>
 
@@ -14,11 +19,12 @@ Control **Sony INZONE™** headsets from macOS and Linux, without the Windows-on
 * **Battery:** left bud, right bud and case, or the headset
 * **Headset settings:** auto power off, voice guidance and its language, noise control at power-on
 
-There are three ways to use it:
+There are four ways to use it:
 
 | | Platform | Written in |
 | :--- | :--- | :--- |
 | [**Mac app**](#mac-app) | macOS 14 or later | Swift, no dependencies |
+| [**Windows app**](#windows-app) | Windows 10 and 11, 64-bit | C#, no dependencies |
 | [**Command line**](#command-line) | macOS, Linux | Python |
 | [**Qt app**](#qt-app) | Linux (also runs on macOS) | Python, PyQt6 |
 
@@ -26,8 +32,8 @@ There are three ways to use it:
 
 | Headset | USB ID | Status |
 | :--- | :--- | :--- |
-| INZONE Buds | `054c:0ec2` | Tested on macOS with the Mac app and the command line |
-| INZONE H9 II | `054c:0fa8` | Supported by the original Linux project; not yet tested on macOS |
+| INZONE Buds | `054c:0ec2` | Tested with the Mac app, Windows 11 app, and macOS command line |
+| INZONE H9 II | `054c:0fa8` | Supported by the original Linux project; not yet tested with the Mac or Windows app |
 
 **INZONE Buds:** set the slide switch on the USB transceiver to **PC**. In the PS5/MOBILE position it plays sound but can't be controlled.
 
@@ -47,6 +53,24 @@ Then move `macos/build/ZoneOut.app` to your Applications folder and open it. Loo
 
 * **To start it automatically,** turn on **Settings › General › Open at login**. Move the app to Applications first, because macOS remembers where it was.
 * **If you can't see the icon,** open the app again to show its settings window. Other menu bar icons or the notch may be hiding it.
+* The app controls one headset at a time.
+
+## Windows app
+
+A native tray app that can start when you sign in and show the same notifications as the Mac app.
+
+> **Tested with real INZONE Buds** on Windows 11 using the USB transceiver in PC mode. Please [report](https://github.com/v1sionaire/zoneout/issues) results for other Windows versions or headset models.
+
+There is no download page yet. If you are signed in to GitHub, open the latest successful [Windows app run](https://github.com/v1sionaire/zoneout/actions/workflows/windows.yml) and download **ZoneOut-windows-x64**. To build it yourself, install the [.NET 10 SDK](https://dotnet.microsoft.com/download) and run:
+
+```powershell
+dotnet publish windows/ZoneOut -c Release -r win-x64 -o windows/publish
+```
+
+Put `ZoneOut.exe` in a folder where it can stay, then open it. Look for its icon next to the clock, or under the **^** arrow.
+
+* **Windows may warn you** that the app is from an unknown publisher, because it isn't signed.
+* **To start it automatically,** open its settings and turn on **Start when you sign in**. If you move `ZoneOut.exe` later, turn it on again.
 * The app controls one headset at a time.
 
 ## Command line
@@ -144,12 +168,13 @@ sudo udevadm control --reload-rules && sudo udevadm trigger
 
 * **"The headset is not answering" or "Headset not connected":** take the buds out of the case, or turn the headset on. The transceiver stays silent when no headset is connected to it.
 * **"Set to PS5/MOBILE":** move the slide switch on the transceiver to PC.
-* **Two outputs on the Mac:** in PC mode the Buds appear as **INZONE Buds - Game** and **INZONE Buds - Chat**. The balance setting mixes between them.
+* **Two outputs:** in PC mode the Buds appear as **INZONE Buds - Game** and **INZONE Buds - Chat**. The balance setting mixes between them.
 
 ## Development
 
 ```
 macos/      Mac app (Swift package, tests and build script)
+windows/    Windows app (C# and WPF, tests and an app check)
 src/        Python library, command line and Qt app
 desktop/    Linux launchers
 SPECS.md    The USB protocol, worked out by reverse engineering
@@ -167,9 +192,17 @@ With a headset connected, this also changes each setting on it for a few seconds
 ZONEOUT_LIVE=1 swift test --package-path macos
 ```
 
+Run the Windows app's tests, on any system with the .NET 10 SDK:
+
+```bash
+dotnet test windows/ZoneOut.Tests
+```
+
+GitHub Actions also builds the Windows app, clicks through it on Windows and saves screenshots.
+
 ## Credits
 
-ZoneOut was created by Marcin Jakubowski as a Linux controller and Python library. This repository builds on it with macOS support and the native Mac app. The Buds' status layout was cross-checked against the protocol notes of [OpenInzone](https://github.com/penguinwokrs/openinzone).
+ZoneOut was created by Marcin Jakubowski as a Linux controller and Python library. This repository builds on it with macOS support and native Mac and Windows apps. The Buds' status layout was cross-checked against the protocol notes of [OpenInzone](https://github.com/penguinwokrs/openinzone).
 
 Released under the [MIT License](LICENSE).
 
