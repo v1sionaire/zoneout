@@ -1,0 +1,52 @@
+<Window x:Class="ZoneOut.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:ZoneOut"
+        Title="ZoneOut settings" Width="680" Height="760" MinWidth="480" MinHeight="360"
+        WindowStartupLocation="CenterScreen">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel x:Name="Page" Margin="36,20,36,28" MaxWidth="1000">
+            <TextBlock Style="{StaticResource Body}" FontSize="28" FontWeight="SemiBold" Text="Settings" />
+
+            <TextBlock Style="{StaticResource Section}" Text="General" />
+            <local:SettingsCard Glyph="&#xE7E8;" Title="Start when you sign in" Description="ZoneOut waits next to the clock.">
+                <CheckBox x:Name="Startup" Style="{StaticResource Switch}" AutomationProperties.Name="Start when you sign in" Click="StartupClicked" />
+            </local:SettingsCard>
+
+            <TextBlock Style="{StaticResource Section}" Text="{Binding Name}" />
+            <local:SettingsCard Glyph="{Binding MessageGlyph}" Title="{Binding MessageTitle}" Description="{Binding MessageText}"
+                                Visibility="{Binding IsConnected, Converter={StaticResource Hidden}}" />
+            <StackPanel Visibility="{Binding IsConnected, Converter={StaticResource Shown}}">
+                <local:SettingsCard Glyph="&#xE823;" Title="Turn off when not in use" Visibility="{Binding HasAutoOff, Converter={StaticResource Shown}}">
+                    <ComboBox MinWidth="180" AutomationProperties.Name="Turn off when not in use" ItemsSource="{Binding AutoOffChoices}"
+                              DisplayMemberPath="Text" SelectedValuePath="Value" SelectedValue="{Binding AutoOff}" />
+                </local:SettingsCard>
+                <local:SettingsCard Glyph="&#xE7F6;" Title="Noise control when turned on" Visibility="{Binding HasStartupNoise, Converter={StaticResource Shown}}">
+                    <ComboBox MinWidth="180" AutomationProperties.Name="Noise control when turned on" ItemsSource="{Binding StartupNoiseChoices}"
+                              DisplayMemberPath="Text" SelectedValuePath="Value" SelectedValue="{Binding StartupNoise}" />
+                </local:SettingsCard>
+                <local:SettingsCard Glyph="&#xE767;" Title="Voice guidance" Description="Spoken messages and beeps in the headset." Visibility="{Binding HasVoiceGuide, Converter={StaticResource Shown}}">
+                    <CheckBox Style="{StaticResource Switch}" AutomationProperties.Name="Voice guidance" IsChecked="{Binding VoiceGuide}" />
+                </local:SettingsCard>
+                <local:SettingsCard Glyph="&#xF2B7;" Title="Voice guidance language" Visibility="{Binding HasLanguage, Converter={StaticResource Shown}}">
+                    <ComboBox MinWidth="180" AutomationProperties.Name="Voice guidance language" ItemsSource="{Binding LanguageChoices}"
+                              DisplayMemberPath="Text" SelectedValuePath="Value" SelectedValue="{Binding Language}" />
+                </local:SettingsCard>
+            </StackPanel>
+
+            <TextBlock Style="{StaticResource Section}" Text="Notifications" />
+            <local:SettingsCard Glyph="&#xE851;" Title="Low battery">
+                <StackPanel Orientation="Horizontal">
+                    <ComboBox x:Name="BatteryLevel" MinWidth="80" Margin="0,0,16,0" AutomationProperties.Name="Warn me at" SelectionChanged="AlertsChanged" />
+                    <CheckBox x:Name="AlertBattery" Style="{StaticResource Switch}" AutomationProperties.Name="Low battery" Click="AlertsChanged" />
+                </StackPanel>
+            </local:SettingsCard>
+            <local:SettingsCard Glyph="&#xE720;" Title="Microphone muted or unmuted">
+                <CheckBox x:Name="AlertMicrophone" Style="{StaticResource Switch}" AutomationProperties.Name="Microphone muted or unmuted" Click="AlertsChanged" />
+            </local:SettingsCard>
+            <local:SettingsCard Glyph="&#xF270;" Title="Noise control changed on the headset">
+                <CheckBox x:Name="AlertNoise" Style="{StaticResource Switch}" AutomationProperties.Name="Noise control changed on the headset" Click="AlertsChanged" />
+            </local:SettingsCard>
+        </StackPanel>
+    </ScrollViewer>
+</Window>
